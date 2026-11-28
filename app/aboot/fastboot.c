@@ -696,5 +696,6 @@ fail_alloc_in:
 
 void fastboot_stop(void)
 {
-	usb_if.udc_stop();
+	if (usb_if.udc_stop)
+		usb_if.udc_stop();
 }

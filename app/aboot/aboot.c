@@ -3662,6 +3662,29 @@ void aboot_init(const struct app_descriptor *app)
 #endif
 
 normal_boot:
+#if LUMIA_EMBEDDED_BOOTIMG
+	/*
+	 * Lumia (Windows Phone GPT has no "boot" partition): boot the Android
+	 * boot image linked into LK (typically lk2nd.img). Hold Volume Down to
+	 * stay in LK fastboot instead.
+	 */
+	if (!boot_into_fastboot)
+	{
+		extern const unsigned char lumia_embedded_bootimg[];
+		extern const unsigned char lumia_embedded_bootimg_end[];
+		unsigned sz = lumia_embedded_bootimg_end - lumia_embedded_bootimg;
+
+		if (sz > sizeof(struct boot_img_hdr) &&
+			!memcmp(lumia_embedded_bootimg, BOOT_MAGIC, BOOT_MAGIC_SIZE))
+		{
+			void *buf = target_get_scratch_address();
+			dprintf(ALWAYS, "Lumia: booting embedded boot image (%u bytes)\n", sz);
+			memcpy(buf, lumia_embedded_bootimg, sz);
+			cmd_boot(NULL, buf, sz);
+			dprintf(CRITICAL, "Lumia: embedded boot failed, falling back\n");
+		}
+	}
+#endif
 	if (!boot_into_fastboot)
 	{
 		if (target_is_emmc_boot())

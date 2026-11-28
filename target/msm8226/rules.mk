@@ -16,7 +16,7 @@ endif
 
 UEFI_FB_BASE ?= 0x03200000
 
-MEMBASE := 0x07F00000 # SDRAM
+MEMBASE ?= 0x07F00000 # SDRAM (Lumia projects override)
 MEMSIZE := 0x00100000 # 1MB
 
 BASE_ADDR        := 0x00000
