@@ -3677,15 +3677,24 @@ normal_boot:
 		/*
 		 * Windows Boot Manager needs Volume Up held at power-on to pick
 		 * BootShim, but lk2nd treats a still-held Volume Up as "recovery"
-		 * and skips its extlinux (SD) boot. Wait for release (max ~10 s).
+		 * and skips its extlinux (SD) boot. Release within ~8 s -> Linux; keep
+		 * holding -> lk2nd boot menu (FASTBOOT_MODE reboot reason).
 		 */
 		{
 			extern int target_volume_up(void);
 			int t = 0;
-			if (target_volume_up())
-				dprintf(ALWAYS, "Lumia: release Volume Up to boot Linux\n");
-			while (target_volume_up() && t++ < 160)
-				thread_sleep(50);
+			if (target_volume_up()) {
+				dprintf(ALWAYS, "Lumia: release Volume Up now to boot Linux\n");
+				dprintf(ALWAYS, "Lumia: keep holding ~8 s for the boot menu (fastboot)\n");
+				while (target_volume_up() && t++ < 130)
+					thread_sleep(50);
+				if (t > 130) {
+					/* still held: ask lk2nd for its menu via the standard reboot reason
+					 * (aboot_init() already read and scrubbed it for this boot) */
+					dprintf(ALWAYS, "Lumia: opening the lk2nd boot menu\n");
+					writel(FASTBOOT_MODE, RESTART_REASON_ADDR);
+				}
+			}
 		}
 		if (sz > sizeof(struct boot_img_hdr) &&
 			!memcmp(lumia_embedded_bootimg, BOOT_MAGIC, BOOT_MAGIC_SIZE))
