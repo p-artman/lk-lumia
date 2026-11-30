@@ -3674,6 +3674,19 @@ normal_boot:
 		extern const unsigned char lumia_embedded_bootimg_end[];
 		unsigned sz = lumia_embedded_bootimg_end - lumia_embedded_bootimg;
 
+		/*
+		 * Windows Boot Manager needs Volume Up held at power-on to pick
+		 * BootShim, but lk2nd treats a still-held Volume Up as "recovery"
+		 * and skips its extlinux (SD) boot. Wait for release (max ~10 s).
+		 */
+		{
+			extern int target_volume_up(void);
+			int t = 0;
+			if (target_volume_up())
+				dprintf(ALWAYS, "Lumia: release Volume Up to boot Linux\n");
+			while (target_volume_up() && t++ < 160)
+				thread_sleep(50);
+		}
 		if (sz > sizeof(struct boot_img_hdr) &&
 			!memcmp(lumia_embedded_bootimg, BOOT_MAGIC, BOOT_MAGIC_SIZE))
 		{
