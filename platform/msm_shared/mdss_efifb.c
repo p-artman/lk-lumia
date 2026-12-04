@@ -90,8 +90,13 @@ static uint32_t mdss_uefi_pll_clock(uint8_t enable, struct msm_panel_info *pinfo
 void mdss_uefi_display_init(uint32_t rev)
 {
 	writel(UEFI_FB_BASE, MDP_VP_0_RGB_0_BASE + PIPE_SSPP_SRC0_ADDR);
-	writel(1, MDP_CTL_0_BASE + CTL_FLUSH);
-	writel(1, MDP_CTL_1_BASE + CTL_FLUSH); 
+	/*
+	 * MDP5 SSPP registers are double-buffered: the new SRC0 address is only
+	 * latched after a CTL flush of the *pipe's* bit. RGB0 is bit 3 (0x8);
+	 * flushing bit 0 (VIG0) left the scanout on the UEFI FB at 0x00400000,
+	 * which the Linux kernel image overwrites ("snow").
+	 */
+	writel(1 << 3, MDP_CTL_0_BASE + CTL_FLUSH);
 	
 	panel.power_func		= mdss_uefi_enable_power;
 	panel.clk_func			= mdss_uefi_panel_clock;

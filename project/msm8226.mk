@@ -13,6 +13,13 @@ DEBUG := 1
 endif
 
 EMMC_BOOT := 1
+# The top-level makefile tests $(EMMC_BOOT) (-> -D_EMMC_BOOT) before this project
+# file is included, so without EMMC_BOOT=1 on the command line LK silently took the
+# NAND/UFS paths (variant "MTP UFS", secure:yes, no serial, cmd_boot page size
+# from flash_page_size()). Define it here so "make lumia630" is self-contained.
+DEFINES += _EMMC_BOOT=1
+# Lumia: LK is chainloaded by Windows Phone UEFI (BootShim -> Stage2.efi)
+DEFINES += CHAINLOADED_UEFI=1
 ENABLE_SDHCI_SUPPORT := 1
 
 #enable power on vibrator feature
@@ -21,11 +28,15 @@ ENABLE_PON_VIB_SUPPORT := true
 #DEFINES += WITH_DEBUG_DCC=1
 DEFINES += WITH_DEBUG_UART=1
 DEFINES += WITH_DEBUG_LOG_BUF=1
-#DEFINES += WITH_DEBUG_FBCON=1
+# Lumia: LK log on the panel (as in the proven lk_s_6x0.elf prebuilts)
+DEFINES += WITH_DEBUG_FBCON=1
 DEFINES += DEVICE_TREE=1
 #DEFINES += MMC_BOOT_BAM=1
 DEFINES += CRYPTO_BAM=1
 DEFINES += ABOOT_IGNORE_BOOT_HEADER_ADDRS=1
+
+# Lumia: Stage2.efi loads the LK ELF at 0x0FF00000 (matches the proven lk_s_6x0.elf prebuilts)
+MEMBASE := 0x0FF00000
 
 DEFINES += ABOOT_FORCE_KERNEL_ADDR=0x00008000
 DEFINES += ABOOT_FORCE_RAMDISK_ADDR=0x02000000

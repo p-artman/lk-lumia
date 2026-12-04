@@ -31,6 +31,7 @@
 #include <smem.h>
 #include <err.h>
 #include <msm_panel.h>
+#include <mdss_efifb.h>
 #include <mipi_dsi.h>
 #include <pm8x41.h>
 #include <pm8x41_wled.h>
@@ -407,6 +408,13 @@ bool target_display_panel_node(char *pbuf, uint16_t buf_size)
 
 void target_display_init(const char *panel_name)
 {
+#if CHAINLOADED_UEFI
+	/* Lumia: UEFI already drives the DSI panel; only retarget the RGB0 pipe
+	 * to UEFI_FB_BASE and draw on it. A full GCDB bring-up reprograms the
+	 * mixer/CTL and its shutdown blanks the panel before lk2nd/Linux. */
+	mdss_uefi_display_init(MDP_REV_50);
+	return;
+#endif
         uint32_t panel_loop = 0;
         uint32_t ret = 0;
 	uint32_t fb_addr = MIPI_FB_ADDR;
@@ -446,5 +454,9 @@ void target_display_init(const char *panel_name)
 
 void target_display_shutdown(void)
 {
+#if CHAINLOADED_UEFI
+	/* keep the UEFI-initialized panel running for lk2nd/Linux (simplefb) */
+	return;
+#endif
 	gcdb_display_shutdown();
 }

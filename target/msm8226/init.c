@@ -152,8 +152,8 @@ void target_early_init(void)
 #endif
 }
 
-/* Return 1 if vol_up pressed */
-static int target_volume_up()
+/* Return 1 if vol_up pressed (also used by the Lumia embedded-boot path) */
+int target_volume_up()
 {
 	uint8_t status = 0;
 

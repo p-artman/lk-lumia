@@ -68,6 +68,7 @@ endif
 TOOLCHAIN_PREFIX ?= arm-eabi-
 CFLAGS += -fstack-protector-all
 CFLAGS += -fno-strict-overflow
+CFLAGS += -fcommon
 CPPFLAGS := -fno-exceptions -fno-rtti -fno-threadsafe-statics
 #CPPFLAGS += -Weffc++
 ASMFLAGS := -DASSEMBLY
@@ -75,6 +76,8 @@ LDFLAGS :=
 
 CFLAGS += -ffunction-sections -fdata-sections
 LDFLAGS += -gc-sections
+# Lumia Stage2.efi: emit a single RWE PT_LOAD like the proven prebuilts
+LDFLAGS += -N
 
 # top level rule
 all:: $(OUTBIN) $(OUTELF).lst $(OUTELF).debug.lst $(OUTELF).sym $(OUTELF).size $(OUTELF_STRIP) APPSBOOTHEADER

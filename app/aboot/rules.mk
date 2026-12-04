@@ -24,3 +24,11 @@ OBJS += \
 	$(LOCAL_DIR)/mdtp_fuse.o \
 	$(LOCAL_DIR)/mdtp_defs.o
 endif
+
+# Lumia: link an Android boot image (e.g. lk2nd.img) into LK and boot it on the
+# normal path. Put the image at app/aboot/embedded/bootimg.img and build with
+# LUMIA_EMBEDDED_BOOTIMG=1.
+ifeq ($(LUMIA_EMBEDDED_BOOTIMG),1)
+DEFINES += LUMIA_EMBEDDED_BOOTIMG=1
+OBJS += $(LOCAL_DIR)/lumia_embedded.o
+endif
